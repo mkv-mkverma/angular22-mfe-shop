@@ -459,3 +459,7 @@ rm -rf admin-mfe/.git
 git init
 git branch -M main
 git commit -m "feat: setup Angular 22 micro frontend architecture"
+
+git remote add origin https://github.com/mkv-mkverma/angular22-mfe-shop.git
+
+git push -u origin main
