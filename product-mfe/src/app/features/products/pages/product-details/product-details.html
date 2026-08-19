@@ -1,0 +1,17 @@
+<h1>Product Details</h1>
+
+@if (productDetails | async; as product) {
+  <article>
+    <h2>{{ product.title }}</h2>
+
+    <img [src]="product.thumbnail" [alt]="product.title" width="300" />
+
+    <p>{{ product.description }}</p>
+
+    <p>Category: {{ product.category }}</p>
+
+    <p>Price: ${{ product.price }}</p>
+
+    <p>Rating: {{ product.rating }}</p>
+  </article>
+}

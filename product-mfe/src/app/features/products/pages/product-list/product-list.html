@@ -1,0 +1,35 @@
+<h1>Products</h1>
+<input type="text" [formControl]="searchControl" placeholder="Search products..." />
+
+@if (categories$ | async; as response) {
+  <div>
+    <select [formControl]="categoryControl">
+      @for (category of response; track category.slug) {
+        <option [value]="category.slug">{{ category.name | titlecase }}</option>
+      }
+    </select>
+  </div>
+}
+
+<div>
+  <button (click)="reset()">Reset</button>
+</div>
+
+@if (products$ | async; as response) {
+  <div>
+    @for (product of response.products; track product.id) {
+      <div>
+        <h2>{{ product.title }}</h2>
+
+        <p>{{ product.description }}</p>
+
+        <p>Price: ${{ product.price }}</p>
+
+        <p>Category: {{ product.category }}</p>
+        <a [routerLink]="['/products', product.id]">View Product</a>
+      </div>
+
+      <hr />
+    }
+  </div>
+}
