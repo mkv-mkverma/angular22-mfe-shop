@@ -456,3 +456,6 @@ rm -rf cart-mfe/.git
 rm -rf admin-mfe/.git
 
 
+git init
+git branch -M main
+git commit -m "feat: setup Angular 22 micro frontend architecture"
