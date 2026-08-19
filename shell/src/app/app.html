@@ -1,8 +1,10 @@
 <h1>Shell Application</h1>
+<p>👤 Logged in as: {{ user.name }}</p>
 <nav>
-  <a routerLink="/products">Products</a>
+  <a [routerLink]="['/products']" [queryParams]="{ userId: user.id }" ]>🛍️ Products</a>
 </nav>
 
 <hr />
-
+<p>🛒 Cart: {{ cartCount }}</p>
+<hr />
 <router-outlet />

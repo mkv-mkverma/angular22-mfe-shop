@@ -8,12 +8,13 @@ import {
   debounceTime,
   distinctUntilChanged,
   filter,
-  mergeMap,
+  map,
   of,
   startWith,
   switchMap,
 } from 'rxjs';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IProduct } from '../../models/product';
 
 @Component({
   selector: 'app-product-list',
@@ -26,6 +27,9 @@ export class ProductList {
   categoryControl = new FormControl('', { nonNullable: true });
 
   private readonly productService = inject(Product);
+  private readonly route = inject(ActivatedRoute);
+
+  userId$ = this.route.queryParamMap.pipe(map((query) => query.get('userId')));
 
   // products$ = this.searchControl.valueChanges.pipe(
   //   debounceTime(500),
@@ -72,5 +76,10 @@ export class ProductList {
   reset() {
     this.searchControl.reset();
     this.categoryControl.reset();
+  }
+
+  addToCart(product: IProduct): void {
+    // window.dispatchEvent(new CustomEvent('',{}))
+    window.dispatchEvent(new CustomEvent('cart:add', { detail: product }));
   }
 }

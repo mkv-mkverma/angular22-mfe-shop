@@ -27,21 +27,21 @@ Remote loaded by Shell
         └────────────┘ └─────────────┘ └──────────────┘
 ```
 
-| Requirement              | Pattern                            |
-| ------------------------ | ----------------------------------- |
-| Host → Product MFE       | Route params / input               |
-| Host → MFE               | `@Input()` / component inputs      |
-| MFE → Host               | Output / callback                  |
-| Product → Cart           | Shared service                     |
-| Product → Cart           | RxJS Subject                       |
-| Any MFE → Any MFE        | `window` CustomEvent               |
-| Global state              | NgRx                               |
-| URL-based state           | Router                             |
-| Persistent state          | localStorage                       |
-| API data                  | Service + HttpClient               |
-| Authentication            | Shared auth service                |
-| Cross-MFE communication   | Event bus                          |
-| Independent MFEs          | CustomEvent / postMessage concepts |
+| Requirement             | Pattern                            |
+| ----------------------- | ---------------------------------- |
+| Host → Product MFE      | Route params / input               |
+| Host → MFE              | `@Input()` / component inputs      |
+| MFE → Host              | Output / callback                  |
+| Product → Cart          | Shared service                     |
+| Product → Cart          | RxJS Subject                       |
+| Any MFE → Any MFE       | `window` CustomEvent               |
+| Global state            | NgRx                               |
+| URL-based state         | Router                             |
+| Persistent state        | localStorage                       |
+| API data                | Service + HttpClient               |
+| Authentication          | Shared auth service                |
+| Cross-MFE communication | Event bus                          |
+| Independent MFEs        | CustomEvent / postMessage concepts |
 
 ```bash
 mkdir angular22-mfe-shop
@@ -532,3 +532,68 @@ git remote add origin https://github.com/mkv-mkverma/angular22-mfe-shop.git
 
 git push -u origin main
 ```
+
+Data Transfer
+How can the Shell pass information to a Remote MFE?
+
+1. By Url
+   If the information is navigation-related, I can use route parameters or query parameters. The Shell puts the state in the URL, and the Remote reads it using Angular Router or ActivatedRoute. This keeps the applications loosely coupled and also makes the state bookmarkable and refresh-safe.
+
+2. By Event listner (only when if they are on same port)
+
+One option is browser CustomEvents. The source MFE dispatches a CustomEvent with a defined event name and payload in detail. The consuming MFE listens using addEventListener. This avoids direct dependencies between the MFEs and works across independently deployed applications.
+
+However, I wouldn't use CustomEvent for all application state. For larger or frequently shared state, I'd consider a shared state mechanism such as NgRx or a shared RxJS service, depending on the architecture.
+
+product-mfe
+addToCart(product: IProduct): void {
+// window.dispatchEvent(new CustomEvent('',{}))
+window.dispatchEvent(new CustomEvent('cart:add', { detail: product }));
+}
+
+shell
+private readonly handleCartAdd = (event: Event) => {
+const customEvent = event as CustomEvent;
+
+    console.log('Product sent:', customEvent.detail);
+
+    this.cartCount++;
+
+};
+
+ngOnInit() {
+window.addEventListener('cart:add', this.handleCartAdd);
+}
+
+ngOnDestroy() {
+window.removeEventListener('cart:add', this.handleCartAdd);
+}
+
+                 Shell
+                 :4200
+                   │
+          ┌────────┴────────┐
+          │                 │
+          ▼                 ▼
+     Product MFE        Cart MFE
+       :4201               :4202
+          │                 │
+          └──── CustomEvent ┘
+
+Browser
+└── Shell
+├── Product Remote
+└── Cart Remote
+
+Product
+│
+│ window.dispatchEvent('cart:add')
+▼
+Browser window
+│
+▼
+Cart MFE
+│
+│ add item
+▼
+Cart State

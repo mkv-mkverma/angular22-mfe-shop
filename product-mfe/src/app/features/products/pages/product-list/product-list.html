@@ -1,4 +1,9 @@
 <h1>Products</h1>
+
+@if (userId$ | async; as userId) {
+  <P>User ID received from shell: {{ userId }}</P>
+}
+
 <input type="text" [formControl]="searchControl" placeholder="Search products..." />
 
 @if (categories$ | async; as response) {
@@ -27,6 +32,7 @@
 
         <p>Category: {{ product.category }}</p>
         <a [routerLink]="['/products', product.id]">View Product</a>
+        <button (click)="addToCart(product)">Add to cart</button>
       </div>
 
       <hr />
