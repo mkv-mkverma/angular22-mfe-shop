@@ -1,11 +1,14 @@
-Goal To understand
+# Goal To understand
 
+```
 Independent Angular App
 ↓
 Angular App + Module Federation
 ↓
 Remote loaded by Shell
+```
 
+```
                     ┌─────────────────────┐
                     │      Shell / Host   │
                     │      Angular 22     │
@@ -22,23 +25,25 @@ Remote loaded by Shell
         │ Products   │ │ Cart        │ │ Dashboard    │
         │ Details    │ │ Checkout    │ │ Products     │
         └────────────┘ └─────────────┘ └──────────────┘
+```
 
-| Requirement             | Pattern                            |
-| ----------------------- | ---------------------------------- |
-| Host → Product MFE      | Route params / input               |
-| Host → MFE              | `@Input()` / component inputs      |
-| MFE → Host              | Output / callback                  |
-| Product → Cart          | Shared service                     |
-| Product → Cart          | RxJS Subject                       |
-| Any MFE → Any MFE       | `window` CustomEvent               |
-| Global state            | NgRx                               |
-| URL-based state         | Router                             |
-| Persistent state        | localStorage                       |
-| API data                | Service + HttpClient               |
-| Authentication          | Shared auth service                |
-| Cross-MFE communication | Event bus                          |
-| Independent MFEs        | CustomEvent / postMessage concepts |
+| Requirement              | Pattern                            |
+| ------------------------ | ----------------------------------- |
+| Host → Product MFE       | Route params / input               |
+| Host → MFE               | `@Input()` / component inputs      |
+| MFE → Host               | Output / callback                  |
+| Product → Cart           | Shared service                     |
+| Product → Cart           | RxJS Subject                       |
+| Any MFE → Any MFE        | `window` CustomEvent               |
+| Global state              | NgRx                               |
+| URL-based state           | Router                             |
+| Persistent state          | localStorage                       |
+| API data                  | Service + HttpClient               |
+| Authentication            | Shared auth service                |
+| Cross-MFE communication   | Event bus                          |
+| Independent MFEs          | CustomEvent / postMessage concepts |
 
+```bash
 mkdir angular22-mfe-shop
 cd angular22-mfe-shop
 
@@ -46,7 +51,9 @@ ng new shell --routing --style=scss
 ng new product-mfe --routing --style=scss
 ng new cart-mfe --routing --style=scss
 ng new admin-mfe --routing --style=scss
+```
 
+```
 angular22-mfe-shop/
 │
 ├── shell/
@@ -68,11 +75,13 @@ angular22-mfe-shop/
 ├── src/
 ├── angular.json
 └── package.json
+```
 
 You want all four projects to be on Angular 22.
 
-run all independently
+**run all independently**
 
+```bash
 cd shell
 ng serve --port 4200
 
@@ -84,15 +93,19 @@ ng serve --port 4202
 
 cd admin-mfe
 ng serve --port 4203
+```
 
+```
 Shell → http://localhost:4200
 Product MFE → http://localhost:4201
 Cart MFE → http://localhost:4202
 Admin MFE → http://localhost:4203
+```
 
-At this point these are NOT MFEs yet.
-They are simply four independent Angular applications.
+> At this point these are NOT MFEs yet.
+> They are simply four independent Angular applications.
 
+```
 Product MFE
 │
 ├── Product List
@@ -102,11 +115,15 @@ Product MFE
 ├── Search
 │
 └── DummyJSON API
+```
 
+```bash
 ng g c features/products/pages/product-list
 ng g c features/products/pages/product-details
 ng g s features/products/services/product
+```
 
+```
 product-mfe/
 └── src/
 └── app/
@@ -121,13 +138,17 @@ product-mfe/
 │
 ├── app.routes.ts
 └── app.config.ts
+```
 
-product.service.ts
+**product.service.ts**
 
+```
 getProducts()
 getProductById(id)
 searchProducts(query)
+```
 
+```
                     Independent Apps
 
 ┌────────────────┐
@@ -145,9 +166,11 @@ searchProducts(query)
 ┌────────────────┐
 │ Admin MFE │ → :4203
 └────────────────┘
+```
 
 We want the Shell to load Product:
 
+```
                     Browser
                        │
                        ▼
@@ -163,9 +186,11 @@ We want the Shell to load Product:
                 │ Product MFE │
                 │    :4201    │
                 └─────────────┘
+```
 
 Then
 
+```
                          Shell
                           :4200
                             │
@@ -174,14 +199,19 @@ Then
              ▼              ▼              ▼
        Product MFE      Cart MFE       Admin MFE
           :4201            :4202           :4203
+```
 
 we cannot import directly to shell
+
+```
 import ProductComponent from '../product-mfe/...';
+```
 
 because Product MFE is a separate application with its own build and deployment.
 
 We need a mechanism that allows one application to dynamically consume code exposed by another application.
 
+```
 Product MFE
 │
 │ exposes
@@ -194,33 +224,39 @@ Remote entry
 │ consumes
 │
 Shell (doesn't need to contain the Product source code.)
+```
 
-Host
-Remote
-Expose
-Consume
-Remote Entry
-Runtime loading
-Shared dependencies
+- Host
+- Remote
+- Expose
+- Consume
+- Remote Entry
+- Runtime loading
+- Shared dependencies
 
 old webpack Module Federation
 
 The current Angular 22 ecosystem has moved to Native Federation v4, which implements the Module Federation mental model using browser-native technologies such as ES modules and Import Maps, while integrating with Angular's modern esbuild/Application Builder. The current package has Angular 22-specific releases; your Angular 22.1 setup maps to the 22.1.x Native Federation version.
 
+```
                  Shell / Host
                      |
           -------------------------
           |           |           |
        Remote A    Remote B    Remote C
        (Admin)     (Cart)   (Product)
+```
 
-Convert Product into a Remote
+## Convert Product into a Remote
 
+```bash
 cd
 ng add @angular-architects/native-federation@22.1
-to convert it into remote
-project name: product-mfe
+# to convert it into remote
+# project name: product-mfe
+```
 
+```
 Product MFE
 │
 │ exposes
@@ -229,16 +265,20 @@ Product MFE
 │
 ▼
 remoteEntry.json
+```
 
-expose meaning
+### expose meaning
 
+```
 Product MFE
 │
 │ "I allow other applications
 │ to consume this part"
 ▼
 exposes
+```
 
+```
 Angular 22
 ↓
 Application Builder
@@ -246,18 +286,24 @@ Application Builder
 esbuild
 ↓
 Native Federation
+```
 
 Make my application's routes available to another application.
 
 in federation.config.mjs
 
+```js
 exposes: {
 // './Component': './src/app/app.ts',
 './routes': './src/app/app.routes.ts',
 },
+```
 
+```bash
 ng build
+```
 
+```
                     Shell
                       │
                 /products
@@ -268,7 +314,9 @@ ng build
              ┌────────┴────────┐
              ▼                 ▼
         ProductList       ProductDetails
+```
 
+```
 Product MFE
 │
 │ build
@@ -278,14 +326,18 @@ dist/product-mfe
 ├── application JS
 ├── lazy chunks
 └── federation metadata/artifacts
+```
 
+```bash
 cd shell
 
 ng g @angular-architects/native-federation:init \
  --project shell \
  --port 4200 \
  --type dynamic-host
+```
 
+```
 shell/
 ├── public/
 │ └── federation.manifest.json ← important
@@ -295,7 +347,9 @@ shell/
 └── src/
 ├── main.ts
 └── bootstrap.ts
+```
 
+```
                     Shell / Host
                        :4200
                          │
@@ -303,7 +357,9 @@ shell/
                          ▼
                   Product / Remote
                        :4201
+```
 
+```
 Shell
 │
 │ federation.manifest.json
@@ -314,13 +370,15 @@ Shell
 │
 ▼
 Product MFE
+```
 
-Why a manifest?
+### Why a manifest?
 
 This is one of the benefits of a dynamic host.
 
 Instead of putting the Product URL directly into the Shell's source code, we keep the remote location in runtime configuration.
 
+```
 Development
 → http://localhost:4201/remoteEntry.json
 
@@ -329,9 +387,11 @@ QA
 
 Production
 → https://product.example.com/remoteEntry.json
+```
 
-next step
+### next step
 
+```
 /products
 │
 ▼
@@ -351,7 +411,9 @@ Product's app.routes.ts
 │
 ├── /products
 └── /products/:id
+```
 
+```
 Browser
 │
 │ http://localhost:4200/products
@@ -368,93 +430,99 @@ Product routes
 │
 ├── /products
 └── /products/:id
+```
 
-
+```
 Browser
-   │
-   │ http://localhost:4200/products
-   ▼
+│
+│ http://localhost:4200/products
+▼
 ┌──────────────────┐
-│   Shell / Host   │
-│     :4200        │
+│ Shell / Host │
+│ :4200 │
 └────────┬─────────┘
-         │
-         │ loadRemoteModule()
-         ▼
+│
+│ loadRemoteModule()
+▼
 ┌──────────────────┐
-│  Product Remote  │
-│     :4201        │
+│ Product Remote │
+│ :4201 │
 └────────┬─────────┘
-         │
-         ▼
-   Product Routes
-         │
-         ▼
-   ProductList
-         │
-         ▼
-     DummyJSON
-
+│
+▼
+Product Routes
+│
+▼
+ProductList
+│
+▼
+DummyJSON
+```
 
 The Angular Router matches /products and executes loadRemoteModule(). Native Federation uses the federation manifest to resolve product-mfe, then loads that remote's remoteEntry.json, finds the exposed ./routes, and returns those routes to Angular Router.
 
+```
 1. Browser
-      ↓
+   ↓
    /products
-      ↓
+   ↓
 2. Shell loads
-      ↓
+   ↓
 3. Angular Router matches 'products'
-      ↓
+   ↓
 4. loadRemoteModule('product-mfe', './routes')
-      ↓
+   ↓
 5. Native Federation looks up 'product-mfe'
-      ↓
+   ↓
 6. federation.manifest.json
-      ↓
+   ↓
 7. http://localhost:4201/remoteEntry.json
-      ↓
+   ↓
 8. Product Remote
-      ↓
+   ↓
 9. Finds exposed './routes'
-      ↓
+   ↓
 10. Product app.routes.ts
-      ↓
+    ↓
 11. Product's '' route
-      ↓
+    ↓
 12. ProductList
-      ↓
+    ↓
 13. ProductService
-      ↓
+    ↓
 14. DummyJSON API
+```
 
-
+```
 ┌──────────────────────────────┐
-│ Shell                        │
-│                              │
-│ Top-level routing            │
-│ MFE loading                  │
-│ Router outlet                │
+│ Shell │
+│ │
+│ Top-level routing │
+│ MFE loading │
+│ Router outlet │
 └──────────────┬───────────────┘
-               │
-               ▼
+│
+▼
 ┌──────────────────────────────┐
-│ Product MFE                  │
-│                              │
-│ Product routes               │
-│ ProductList                  │
-│ ProductDetails               │
-│ ProductService               │
-│ DummyJSON                    │
+│ Product MFE │
+│ │
+│ Product routes │
+│ ProductList │
+│ ProductDetails │
+│ ProductService │
+│ DummyJSON │
 └──────────────────────────────┘
+```
 
+## Time to commit changes
+
+```bash
 manishverma@manishs-MacBook-Pro:angular22-mfe-shop () $ find . -name .git -type d -prune -print
 
 rm -rf shell/.git
 rm -rf product-mfe/.git
 rm -rf cart-mfe/.git
 rm -rf admin-mfe/.git
-
 
 git init
 git branch -M main
@@ -463,3 +531,4 @@ git commit -m "feat: setup Angular 22 micro frontend architecture"
 git remote add origin https://github.com/mkv-mkverma/angular22-mfe-shop.git
 
 git push -u origin main
+```
