@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "files": [
+    "src/app/app.routes.ts",
+    "src/app/features/cart/pages/cart/cart.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ]
+}

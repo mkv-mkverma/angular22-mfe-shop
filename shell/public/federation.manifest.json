@@ -1,3 +1,4 @@
 {
-  "product-mfe": "http://localhost:4201/remoteEntry.json"
+  "product-mfe": "http://localhost:4201/remoteEntry.json",
+  "cart-mfe": "http://localhost:4202/remoteEntry.json"
 }

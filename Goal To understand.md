@@ -250,7 +250,7 @@ The current Angular 22 ecosystem has moved to Native Federation v4, which implem
 ## Convert Product into a Remote
 
 ```bash
-cd
+cd remode-mfe
 ng add @angular-architects/native-federation@22.1
 # to convert it into remote
 # project name: product-mfe
@@ -569,6 +569,8 @@ ngOnDestroy() {
 window.removeEventListener('cart:add', this.handleCartAdd);
 }
 
+Angular destroys the Product route/component. so on navigation /cart it will be again empty
+
                  Shell
                  :4200
                    │
@@ -597,3 +599,155 @@ Cart MFE
 │ add item
 ▼
 Cart State
+
+Browser
+└── Shell :4200
+├── Product MFE :4201
+└── Cart MFE :4202
+
+Product
+│
+│ window.dispatchEvent('cart:add')
+▼
+same browser window
+│
+▼
+Cart MFE
+
+convert cart-mfe to remote
+
+cd cart-mfe
+
+ng add @angular-architects/native-federation@22.1
+
+--project cart-mfe \
+ --port 4202 \
+ --type remote
+
+cart-mfe/
+├── federation.config.mjs
+├── tsconfig.federation.json
+└── src/
+├── main.ts
+└── bootstrap.ts
+
+Shell
+│
+└── /cart
+│
+▼
+Cart Remote
+│
+└── '' → Cart App
+
+cd cart-mfe
+ng generate component features/cart/pages/cart
+
+src/app/
+└── features/
+└── cart/
+└── pages/
+└── cart/
+├── cart.ts
+├── cart.html
+├── cart.scss
+└── cart.spec.ts
+
+Angular destroys the Product route/component. So on navigate to /cart then cart will be empty
+
+Instead of:
+
+/products → Product
+/cart → Cart
+
+will change to so that both Remotes exist simultaneously:
+
+Shell
+┌──────────────────────────────────────┐
+│ Header Cart: 2 │
+├──────────────────────────────────────┤
+│ │
+│ Product MFE │ Cart MFE │
+│ │ │
+│ Product 1 │ Cart item 1 │
+│ Product 2 │ Cart item 2 │
+│ [Add to Cart] │ │
+│ │ │
+└──────────────────────────────────────┘
+
+/products
+↓
+┌──────────────────────────────────────┐
+│ Shell │
+│ │
+│ ┌──────────────────┐ ┌────────────┐ │
+│ │ Product MFE │ │ Cart MFE │ │
+│ │ │ │ │ │
+│ │ Product 1 │ │ Cart: 0 │ │
+│ │ [Add to Cart] │ │ │ │
+│ │ │ │ │ │
+│ └──────────────────┘ └────────────┘ │
+└──────────────────────────────────────┘
+
+Expose Components instead of only Routes
+
+Route-based composition
+Shell
+↓
+Remote routes
+↓
+Remote owns page
+Component-based composition
+Shell
+↓
+Remote component
+↓
+Shell controls layout
+
+With route-based composition, the Shell delegates a route to the Remote, so the Remote controls its internal routing and page lifecycle. When we navigate away, Angular destroys the routed Remote component, including its in-memory state and any event listeners registered by that component.
+
+With component-based composition, the Shell controls where the exposed Remote component is rendered and can keep multiple Remote components alive simultaneously. This is useful when we want Product and Cart visible together and communicating through CustomEvents.
+
+             Shell
+        Layout / Composition
+              │
+       ┌──────┴──────┐
+       ▼             ▼
+
+Product Remote Cart Remote
+owns logic owns logic
+
+exposes: {
+// './Component': './src/app/app.ts',
+// Product says, "I make my routes available for other applications."
+'./routes': './src/app/app.routes.ts',
+'./ProductList': './src/app/features/products/pages/product-list/product-list.ts',
+},
+
+Product MFE
+├── ./routes
+└── ./ProductList
+
+exposes: {
+// './Component': './src/app/app.ts',
+// Cart says, "I make my routes available for other applications."
+'./routes': './src/app/app.routes.ts',
+'./Cart': './src/app/features/cart/pages/cart/cart.ts',
+},
+
+Cart MFE
+├── ./routes
+└── ./Cart
+
+
+
+http://localhost:4200
+        ↓
+Shell Router
+        ↓
+ShopPage
+        ↓
+┌───────────────────┐
+│                   │
+▼                   ▼
+Product Remote    Cart Remote

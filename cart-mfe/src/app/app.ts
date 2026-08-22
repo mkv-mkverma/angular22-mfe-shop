@@ -7,22 +7,6 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App implements OnInit, OnDestroy {
+export class App {
   protected readonly title = signal('cart-mfe');
-  cartItems: any[] = [];
-  private readonly handleCartAdd = (event: Event) => {
-    const customEvent = event as CustomEvent;
-
-    console.log(customEvent.detail);
-
-    this.cartItems.push(customEvent.detail);
-  };
-
-  ngOnInit(): void {
-    window.addEventListener('cart:add', this.handleCartAdd);
-  }
-
-  ngOnDestroy(): void {
-    window.removeEventListener('cart:add', this.handleCartAdd);
-  }
 }

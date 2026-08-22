@@ -7,6 +7,7 @@ export default withNativeFederation({
     // './Component': './src/app/app.ts',
     // Product says, "I make my routes available for other applications."
     './routes': './src/app/app.routes.ts',
+    './ProductList': './src/app/features/products/pages/product-list/product-list.ts',
   },
 
   shared: {
